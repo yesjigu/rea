@@ -1,0 +1,32 @@
+name: Sync Fork with Upstream
+
+on:
+  schedule:
+    # UTC 기준 0시, 4시, 8시, 12시, 16시, 20시 실행
+    # (한국 시간 기준: 01:00, 05:00, 09:00, 13:00, 17:00, 21:00)
+    - cron: '0 */4 * * *'
+  workflow_dispatch: # Actions 탭에서 수동 실행 버튼 활성화
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Checkout fork
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Sync from upstream
+        env:
+          UPSTREAM_REPO: https://github.com/morluto/rea.git
+          BRANCH: main
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@https://github.com"
+          git remote add upstream "$UPSTREAM_REPO"
+          git fetch upstream "$BRANCH"
+          git checkout "$BRANCH"
+          git merge --no-edit "upstream/$BRANCH"
+          git push origin "$BRANCH"
